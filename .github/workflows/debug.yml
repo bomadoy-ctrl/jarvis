@@ -1,0 +1,20 @@
+name: Debug build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Build and show errors
+        run: |
+          gradle assembleDebug --console=plain > build.log 2>&1 || (grep -E "^e: |What went wrong|error:" -A3 build.log | head -12 | sed 's/^/::error::/'; exit 1)
